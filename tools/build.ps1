@@ -61,12 +61,16 @@ function Resolve-Toolchain {
         $tc = ("$tcLine" -replace '^TOOLCHAIN_JSON=', '') | ConvertFrom-Json
         return (Split-Path -Parent $tc.bin)
     }
+    $tcError = $tcOut | Where-Object { "$_" -match '^ERROR:' } | Select-Object -Last 1
+    if ($tcError) { return "$tcError" }
     return $null
 }
 
 $resolvedToolchain = Resolve-Toolchain -Requested $ToolchainDir
-if (-not $resolvedToolchain -or -not (Test-Path -LiteralPath (Join-Path $resolvedToolchain 'bin\cmake.exe'))) {
-    throw "Toolchain not found. Extract cmake-clang-v1-windows-x64.zip under toolchain\cmake-clang-v1, set PSXRECOMP_TOOLCHAIN_DIR, pass -ToolchainDir, or run dist_builder\BugsLifeBuilder.exe to download the official pack."
+if (-not $resolvedToolchain -or $resolvedToolchain -match '^ERROR:' -or -not (Test-Path -LiteralPath (Join-Path $resolvedToolchain 'bin\cmake.exe'))) {
+    $tcDetail = ''
+    if ($resolvedToolchain -and $resolvedToolchain -match '^ERROR:') { $tcDetail = "`n$resolvedToolchain" }
+    throw ("Toolchain not found. Extract cmake-clang-v1-windows-x64.zip under toolchain\cmake-clang-v1, set PSXRECOMP_TOOLCHAIN_DIR, pass -ToolchainDir, or run dist_builder\BugsLifeBuilder.exe to download the official pack.$tcDetail")
 }
 $env:PSXRECOMP_TOOLCHAIN_DIR = $resolvedToolchain
 $env:Path = (Join-Path $resolvedToolchain 'bin') + ';' + $env:Path
@@ -157,6 +161,7 @@ $stageParams = @{
     BuildDir = $buildDir
     ExeSource = $exeSource
     OutDir = $outFull
+    ToolchainBin = (Join-Path $resolvedToolchain 'bin')
 }
 if ($revisionDir) {
     $stageParams['ReadmeSource'] = Join-Path $projectRoot 'runtime-README.txt'

@@ -30,6 +30,16 @@ namespace BugsLifeBuilder
             {
                 return RunDetectCli(args);
             }
+            if (args.Length > 0 && args[0] == "--check-source")
+            {
+                string repo = BuilderForm.FindRepoRoot();
+                if (repo == null) { Console.WriteLine("ERROR: repository root not found"); return 1; }
+                string error;
+                bool sourceOk = BuilderForm.CheckSourceSync(repo, out error);
+                Console.WriteLine("source=" + (sourceOk ? "ok" : "incomplete"));
+                if (!sourceOk) Console.WriteLine("message=" + error);
+                return sourceOk ? 0 : 4;
+            }
             if (args.Length > 0 && args[0] == "--self-test")
             {
                 string repo = BuilderForm.FindRepoRoot();
@@ -38,6 +48,9 @@ namespace BugsLifeBuilder
                 {
                     Console.WriteLine("repo=" + repo);
                 }
+                string sourceError;
+                bool sourceOk = BuilderForm.CheckSourceSync(repo, out sourceError);
+                Console.WriteLine("source=" + (sourceOk ? "ok" : "incomplete"));
                 Console.WriteLine("BugsLifeBuilder self-test OK");
                 return 0;
             }
@@ -121,6 +134,7 @@ namespace BugsLifeBuilder
         private int _detectSeq;
         private bool _building;
         private bool _cancelRequested;
+        private string _sourceError;
         private Process _buildProcess;
         private readonly object _logLock = new object();
 
@@ -139,8 +153,7 @@ namespace BugsLifeBuilder
             for (int i = 0; i < 6 && !string.IsNullOrEmpty(dir); i++)
             {
                 if (File.Exists(Path.Combine(dir, "tools", "build.ps1")) &&
-                    File.Exists(Path.Combine(dir, "tools", "revision_tool.py")) &&
-                    Directory.Exists(Path.Combine(dir, "psxrecomp")))
+                    File.Exists(Path.Combine(dir, "tools", "revision_tool.py")))
                 {
                     return dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 }
@@ -476,11 +489,65 @@ namespace BugsLifeBuilder
             return (_pythonPrefix + " " + toolArgs).Trim();
         }
 
+        // Runs `revision_tool.py check-source`: the submodule files (psxrecomp,
+        // recomp-ui) are absent from GitHub's "Download ZIP" for a branch, which
+        // otherwise surfaces as a confusing toolchain/import error later.
+        internal static bool CheckSourceSync(string repo, out string error)
+        {
+            error = null;
+            string python = "python";
+            string prefix = "";
+            if (!TestPython("python", "")) { python = "py"; prefix = "-3"; }
+            try
+            {
+                string tool = Path.Combine(repo, "tools", "revision_tool.py");
+                ProcessStartInfo psi = HiddenPsi(python, (prefix + " " + QuoteArg(tool) + " check-source --repo " + QuoteArg(repo)).Trim());
+                psi.WorkingDirectory = repo;
+                using (Process p = Process.Start(psi))
+                {
+                    string stdout = p.StandardOutput.ReadToEnd();
+                    string stderr = p.StandardError.ReadToEnd();
+                    p.WaitForExit(15000);
+                    foreach (string raw in stdout.Split('\n'))
+                    {
+                        string line = raw.Trim();
+                        if (!line.StartsWith("SOURCE_JSON=")) continue;
+                        string json = line.Substring("SOURCE_JSON=".Length);
+                        bool ok = json.IndexOf("\"ok\": true", StringComparison.Ordinal) >= 0 ||
+                                  json.IndexOf("\"ok\":true", StringComparison.Ordinal) >= 0;
+                        if (ok) return true;
+                        error = JsonValue(json, "message");
+                        if (string.IsNullOrEmpty(error)) error = "Source tree is incomplete: psxrecomp/recomp-ui submodule files are missing.";
+                        return false;
+                    }
+                    if (stderr.Length > 0) error = stderr.Trim();
+                }
+            }
+            catch
+            {
+                return true;
+            }
+            return true;
+        }
+
         private void StartInitialChecks()
         {
             if (_repoRoot == null) return;
             ThreadPool.QueueUserWorkItem(delegate
             {
+                string sourceError;
+                if (!CheckSourceSync(_repoRoot, out sourceError))
+                {
+                    _sourceError = sourceError;
+                    AppendLog("ERROR: " + sourceError);
+                    Ui(delegate
+                    {
+                        _toolchainLabel.Text = "Source incomplete: submodule files missing (use the release src zip, not Code > Download ZIP)";
+                        _toolchainLabel.ForeColor = Color.Firebrick;
+                    });
+                    return;
+                }
+                _sourceError = null;
                 string bin = ResolveToolchainSync();
                 Ui(delegate
                 {
@@ -857,6 +924,16 @@ namespace BugsLifeBuilder
             }
 
             ResolvePython();
+            string sourceError;
+            if (!CheckSourceSync(_repoRoot, out sourceError))
+            {
+                _sourceError = sourceError;
+                AppendLog("ERROR: " + sourceError);
+                SetStatus("Source tree incomplete.");
+                MessageBox.Show(this, sourceError, "Source tree incomplete", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            _sourceError = null;
             string toolBin = ResolveToolchainSync();
             if (toolBin == null)
             {
@@ -923,6 +1000,11 @@ namespace BugsLifeBuilder
         {
             try
             {
+                string sourceError;
+                if (!CheckSourceSync(repo, out sourceError))
+                {
+                    throw new Exception(sourceError);
+                }
                 string tool = Path.Combine(repo, "tools", "revision_tool.py");
                 if (needToolchainInstall)
                 {

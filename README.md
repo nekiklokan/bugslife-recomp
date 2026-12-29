@@ -1,14 +1,14 @@
-# A Bug's Life - PS1 static recompilation (v0.5.0-alpha)
+# A Bug's Life - PS1 static recompilation (v0.5.1-alpha)
 
 Native Windows x64 and Linux x86_64 static recompilation of *A Bug's Life* (PlayStation) built on [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp). MIPS R3000A code is translated to C, compiled natively and run on psxrecomp's PS1 hardware layer (OpenGL renderer, SPU, CD-ROM/XA, MDEC, GTE, pads, memory cards).
 
-Supported disc revisions: USA Rerelease (`SLUS-01538`), Europe PAL (`SCES-01489`) and USA Original (`SCUS-94288`). Coverage tracker: <https://nekiklokan.github.io/bugslife-recomp/> (data in [`docs/data/tracker.json`](docs/data/tracker.json)). The repository contains no game files, BIOS images, generated C or compiled game binaries; releases ship only the Windows builder (`BugsLifeBuilder.exe`), the Linux x86_64 archive with prebuilt executables (`BugsLifeRecomp-0.5.0-alpha-linux-x86_64.tar.gz`) and the source zip. You supply your own legal disc dump and matching retail BIOS.
+Supported disc revisions: USA Rerelease (`SLUS-01538`), Europe PAL (`SCES-01489`) and USA Original (`SCUS-94288`). Coverage tracker: <https://nekiklokan.github.io/bugslife-recomp/> (data in [`docs/data/tracker.json`](docs/data/tracker.json)). The repository contains no game files, BIOS images, generated C or compiled game binaries; releases ship only the Windows builder (`BugsLifeBuilder.exe`), the Linux x86_64 archive with prebuilt executables (`BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz`) and the source zip. You supply your own legal disc dump and matching retail BIOS.
 
 ![A Bug's Life static recompilation: title screen and Training Level gameplay](docs/media/preview.png)
 
 ## Status
 
-v0.5.0-alpha is a pre-release.
+v0.5.1-alpha is a pre-release.
 
 - Windows, USA Rerelease and Europe PAL: playable through Level 1 and Memory Card save/load with keyboard and gamepad.
 - Windows, USA Original: boot, FMVs, title, "Flik's Journey" level select and Training Level gameplay verified in capture mode; interactive play, Level 1 and save/load not exercised.
@@ -32,7 +32,7 @@ Known limits:
 ## Requirements
 
 - Your own legal *A Bug's Life* disc dump as `.cue` + `.bin` or `.chd` for a supported revision, and your own matching 512 KiB retail BIOS: SCPH-5501 (USA v3.0) for both USA revisions, SCPH-5502/5552 (Europe v3.0) for Europe PAL.
-- Windows x64: Python 3.11+ and .NET Framework 4.x (included with Windows); Git is optional with the source zip. `BugsLifeBuilder.exe` downloads the portable Clang/CMake/Ninja toolchain (`cmake-clang-v1-windows-x64.zip` from the `RetroPortingToolKit/RetroPorting-Toolchains` releases page) if missing, or extract it under `toolchain\cmake-clang-v1`.
+- Windows x64: Python 3.11+ and .NET Framework 4.x (included with Windows); Git is optional with the source zip. `BugsLifeBuilder.exe` downloads the portable Clang/CMake/Ninja toolchain (`cmake-clang-v1-windows-x64.zip` from the `RetroPortingToolKit/RetroPorting-Toolchains` releases page) into the shared toolchain cache if missing, or extract the zip contents so that `toolchain\cmake-clang-v1\bin\cmake.exe` exists.
 - Linux x86_64, prebuilt archive: OpenGL 3.3+ (Mesa or vendor driver), glibc 2.35+ (Debian 12+, Ubuntu 22.04+, SteamOS 3, Fedora 36+; built on Debian 12 / glibc 2.36), ALSA or PulseAudio/PipeWire; no compiler needed.
 - Linux x86_64, building from source: Python 3.11+, GCC 12+ or Clang 16+, CMake 3.20+, Ninja, Git and the SDL3 X11/audio headers (`libxtst-dev` is usually the missing one; full list below), plus network access on the first configure for SDL 3.4.10.
 
@@ -57,17 +57,17 @@ Known limits:
 
 ## Run on Windows
 
-Download `bugslife-recomp-v0.5.0-alpha-src.zip` from the [v0.5.0-alpha release](https://github.com/nekiklokan/bugslife-recomp/releases/tag/v0.5.0-alpha) (full tree plus the `psxrecomp` and `recomp-ui` submodules; no `.git`, binaries, game or BIOS files), or clone with submodules: `git clone --recurse-submodules https://github.com/nekiklokan/bugslife-recomp.git bugslife_recomp`. Build the GUI builder once from the repository root (uses the .NET Framework 4.x compiler included with Windows):
+Download `bugslife-recomp-v0.5.1-alpha-src.zip` from the [v0.5.1-alpha release](https://github.com/nekiklokan/bugslife-recomp/releases/tag/v0.5.1-alpha) (the repository plus the complete `psxrecomp` and `recomp-ui` submodule trees; no `.git`, disc images or retail BIOS), or clone with submodules: `git clone --recurse-submodules https://github.com/nekiklokan/bugslife-recomp.git bugslife_recomp`. Do not use GitHub's **Code > Download ZIP** button for `main`: it omits the submodule files, which the build needs. Build the GUI builder once from the repository root (uses the .NET Framework 4.x compiler included with Windows):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\build_builder.ps1
 ```
 
-Run `dist_builder\BugsLifeBuilder.exe`, select your disc (`.cue` or `.chd`; the revision is detected automatically) and matching BIOS, and click **Build & Launch**. It checks the BIOS hash, downloads the portable toolchain if missing, prepares CHD support and the disc, builds and stages `BugsLifeRecomp.exe` in `dist\`, `dist_eur\` or `dist_usa_orig\`, then launches it. Python 3.11+ must be on PATH; see [`tools/builder/README.md`](tools/builder/README.md).
+Run `dist_builder\BugsLifeBuilder.exe`, select your disc (`.cue` or `.chd`; the revision is detected automatically) and matching BIOS, and click **Build & Launch**. It checks the source tree and BIOS hash, downloads the portable toolchain if missing (into the shared `%LOCALAPPDATA%\retcomm\toolchains` or `~/.local/share/retcomm/toolchains` cache), prepares CHD support and the disc, builds and stages `BugsLifeRecomp.exe` in `dist\`, `dist_eur\` or `dist_usa_orig\` including the MinGW DLLs, then launches it. Python 3.11+ must be on PATH; see [`tools/builder/README.md`](tools/builder/README.md).
 
 ### Command line
 
-Put your BIOS in the ignored `bios\` folder, point at the toolchain (`toolchain\cmake-clang-v1` or `PSXRECOMP_TOOLCHAIN_DIR`), then run with your disc (`.cue` or `.chd`):
+Put your BIOS in the ignored `bios\` folder, point at the toolchain (`toolchain\cmake-clang-v1`, `PSXRECOMP_TOOLCHAIN_DIR`, or the shared cache where the builder installs it), then run with your disc (`.cue` or `.chd`):
 
 ```powershell
 # USA Rerelease (SLUS-01538) -> writes dist\
@@ -84,11 +84,11 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1 -Disc C:\path\to\ABugsL
 
 ## Run on Linux (prebuilt archive)
 
-Download `BugsLifeRecomp-0.5.0-alpha-linux-x86_64.tar.gz` from the [v0.5.0-alpha release](https://github.com/nekiklokan/bugslife-recomp/releases/tag/v0.5.0-alpha), then:
+Download `BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz` from the [v0.5.1-alpha release](https://github.com/nekiklokan/bugslife-recomp/releases/tag/v0.5.1-alpha), then:
 
 ```bash
-tar -xzf BugsLifeRecomp-0.5.0-alpha-linux-x86_64.tar.gz
-cd BugsLifeRecomp-0.5.0-alpha-linux-x86_64
+tar -xzf BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz
+cd BugsLifeRecomp-0.5.1-alpha-linux-x86_64
 ```
 
 The archive holds three folders (`usa-rerelease/`, `eur-pal/`, `usa-original/`); [Revisions](#revisions) lists the disc and BIOS for each. Each contains the ELF `BugsLifeRecomp`, `run.sh`, `game.toml`, `settings.toml`, `input.ini`, `keybinds.ini`, `mods/`, an empty `saves/`, `README.txt` and the bundled MIT OpenBIOS files (`bios/openbios.bin`, `bios/OpenBIOS.LICENSE`); no retail BIOS, disc image or generated C. Run the folder matching your disc:
@@ -138,7 +138,7 @@ SDL3 enables every X11/audio backend whose headers it finds at configure; `libxt
 
 `.cue` + `.bin` was exercised in this release; `.iso` goes through the same `prepare_disc.py` path and `.chd` uses the same libchdr helper as Windows (`tools/revision_tool.py ensure-chd`), but neither was exercised on Linux. To build all three revisions into the portable release archive, run `tools/package_linux.py` (command in [`revisions/README.md`](revisions/README.md)).
 
-### Linux verification (v0.5.0-alpha)
+### Linux verification (v0.5.1-alpha)
 
 All three Linux builds were run in scripted capture mode (13,000 frames, 960x720 captures) under Xvfb + Mesa 22.3.6 llvmpipe (`LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy`) on Debian 12: exit 0, 13,001 VBlank rows and 99.977-99.982% native instructions for each (5,173,593,999 USA Rerelease, 6,222,002,697 Europe PAL, 5,166,692,675 USA Original). Frames match the Windows baselines within rasterization rounding (max mean absolute difference 0.088/255); the USA Rerelease WAV is byte-identical to Windows. Run details and ELF hashes are in the tracker and `docs/IMPLEMENTATION-REPORT.md`. Not exercised on Linux: hardware GPU, real audio devices, interactive play, Level 1, Memory Card save/load and `.chd`/`.iso` input; runs used Debian 12 only (executables need glibc 2.35+).
 
@@ -160,6 +160,7 @@ The default maps live in `config/keybinds.ini` and `config/input.ini` and are co
 - Technical notes: [`docs/FEASIBILITY-AND-BLUEPRINT.md`](docs/FEASIBILITY-AND-BLUEPRINT.md) and [`docs/IMPLEMENTATION-REPORT.md`](docs/IMPLEMENTATION-REPORT.md) cover the disc, executables, overlays, BIOS backends, the OpenBIOS `free()` stall and build/verification numbers; toolchain pins (`psxrecomp` `62a57fd4c899ce4a632c0f3e44d28c1564bb1f9f`, `recomp-ui` `6b3e908b713008bcc28b50940aa6af585eab6fdf`; Windows clang 22.1.8, CMake 3.31.12, Ninja 1.13.2; Debian 12 GCC 12.2.0, CMake 3.25.1, Ninja 1.11.1, glibc 2.36) are in `docs/IMPLEMENTATION-REPORT.md` and the tracker.
 - Per-revision facts and overlay hashes: [`revisions/README.md`](revisions/README.md) and `revisions/*/NOTES.md`.
 - Site and tracker maintenance: [`docs/README.md`](docs/README.md). Builder details: [`tools/builder/README.md`](tools/builder/README.md).
+- Release source archives are built by `python tools/package_source.py` (every tracked file of the repository and all submodules, deterministic zip).
 
 ## Credits and license
 

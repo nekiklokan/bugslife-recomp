@@ -34,8 +34,8 @@
   ],
   "links": [
     { "label": "Coverage and progress tracker", "url": "https://nekiklokan.github.io/bugslife-recomp/" },
-    { "label": "Release v0.5.0-alpha", "url": "https://github.com/nekiklokan/bugslife-recomp/releases/tag/v0.5.0-alpha" }
+    { "label": "Release v0.5.1-alpha", "url": "https://github.com/nekiklokan/bugslife-recomp/releases/tag/v0.5.1-alpha" }
   ],
   "tags": ["linux"],
-  "notes": "v0.5.0-alpha pre-release for Windows and Linux x86_64. On Windows, USA Rerelease (SLUS-01538) and Europe PAL (SCES-01489) are playable through Level 1 and Memory Card save/load; USA Original (SCUS-94288) is verified through Training Level gameplay in capture mode. Linux builds for all three revisions are verified in scripted capture mode under Xvfb + Mesa llvmpipe (software OpenGL); hardware GPUs, interactive play, Level 1 and save/load are untested there. A matching retail BIOS is required: OpenBIOS stalls after the Disney Interactive FMV."
+  "notes": "v0.5.1-alpha pre-release for Windows and Linux x86_64 (fixes the source archive and Windows staging). On Windows, USA Rerelease (SLUS-01538) and Europe PAL (SCES-01489) are playable through Level 1 and Memory Card save/load; USA Original (SCUS-94288) is verified through Training Level gameplay in capture mode. Linux builds for all three revisions are verified in scripted capture mode under Xvfb + llvmpipe (software OpenGL); hardware GPUs, interactive play, Level 1 and save/load are untested there. A matching retail BIOS is required: OpenBIOS stalls after the Disney Interactive FMV."
 }

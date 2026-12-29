@@ -58,6 +58,46 @@ def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
 
+# Submodule files the build and the toolchain helper import. GitHub's
+# "Download ZIP" for a branch leaves submodules empty, so check them up front
+# instead of failing later with a bare ModuleNotFoundError.
+SOURCE_REQUIRED_FILES = (
+    "psxrecomp/tools/toolchain_pack.py",
+    "psxrecomp/tools/title.py",
+    "psxrecomp/tools/prepare_disc.py",
+    "psxrecomp/cmake/PsxTitle.cmake",
+    "psxrecomp/assets/windows/psxrecomp.manifest",
+    "psxrecomp/bios/openbios.bin",
+    "psxrecomp/recompiler/seeds/phase2_ghidra_seeds_SCPH5501.json",
+    "recomp-ui/recomp_ui.cmake",
+    "recomp-ui/assets/common/fonts/LatoLatin-Regular.ttf",
+)
+
+
+def source_missing(repo: Path) -> list[str]:
+    return [rel for rel in SOURCE_REQUIRED_FILES if not (repo / rel).is_file()]
+
+
+def source_missing_message(repo: Path) -> str:
+    version = ""
+    vf = repo / "VERSION"
+    if vf.is_file():
+        version = vf.read_text(encoding="utf-8").strip()
+    archive = f"bugslife-recomp-v{version}-src.zip" if version else "bugslife-recomp-v<version>-src.zip"
+    return (
+        "psxrecomp/recomp-ui submodule files are missing (GitHub's 'Download ZIP' for a "
+        "branch does not include submodules). Download the release source archive "
+        + archive + " from https://github.com/nekiklokan/bugslife-recomp/releases, or clone with: "
+        "git clone --recurse-submodules https://github.com/nekiklokan/bugslife-recomp.git"
+    )
+
+
+def require_source(repo: Path) -> None:
+    missing = source_missing(repo)
+    if missing:
+        raise RuntimeError(source_missing_message(repo) + " Missing: " + ", ".join(missing[:3]))
+
+
 def _psxrecomp_tools(repo: Path) -> Path:
     tools_dir = repo / "psxrecomp" / "tools"
     if str(tools_dir) not in sys.path:
@@ -74,11 +114,9 @@ def _tool_file(bin_dir: Path, name: str) -> Path | None:
 
 
 def resolve_toolchain(repo: Path) -> Path | None:
+    require_source(repo)
     _psxrecomp_tools(repo)
-    try:
-        import toolchain_pack
-    except Exception:
-        return None
+    import toolchain_pack
     try:
         bin_dir = toolchain_pack.resolve_toolchain_bin(repo)
     except Exception:
@@ -89,6 +127,7 @@ def resolve_toolchain(repo: Path) -> Path | None:
 
 
 def ensure_toolchain(repo: Path) -> Path:
+    require_source(repo)
     _psxrecomp_tools(repo)
     import toolchain_pack
     bin_dir = toolchain_pack.ensure_toolchain(
@@ -100,6 +139,7 @@ def ensure_toolchain(repo: Path) -> Path:
 
 
 def ensure_libchdr(repo: Path, *, build: bool = True) -> Path:
+    require_source(repo)
     _psxrecomp_tools(repo)
     import psx_chd
 
@@ -209,6 +249,7 @@ def _parse_iso_system_cnf(read_block) -> str:
 def _reader_for_disc(disc: Path, repo: Path, *, build_chd: bool):
     ext = disc.suffix.lower()
     if ext == ".chd":
+        require_source(repo)
         _psxrecomp_tools(repo)
         import psx_chd
         lib_path = ensure_libchdr(repo, build=build_chd)
@@ -328,9 +369,17 @@ def main() -> int:
     c.add_argument("--repo", default=str(REPO_ROOT))
     c.add_argument("--no-build", action="store_true")
 
+    s = sub.add_parser("check-source")
+    s.add_argument("--repo", default=str(REPO_ROOT))
+
     args = ap.parse_args()
     repo = Path(args.repo).resolve()
     try:
+        if args.command == "check-source":
+            missing = source_missing(repo)
+            message = "" if not missing else source_missing_message(repo)
+            print("SOURCE_JSON=" + json.dumps({"ok": not missing, "missing": missing, "message": message}), flush=True)
+            return 0 if not missing else 4
         if args.command == "detect":
             info = detect_revision(Path(args.disc), repo, build_chd=not args.no_build_chd)
             print("DETECT_JSON=" + json.dumps(info), flush=True)

@@ -23,7 +23,7 @@ Keyboard (keybinds.ini):
 
 Gamepad (input.ini): standard SDL/Xbox layout (left stick/D-pad move, A = Cross, B = Circle, X = Square, Y = Triangle, Start, Back).
 
-Status (v0.5.0-alpha)
+Status (v0.5.1-alpha)
 ---------------------
 Windows (capture mode): verified through boot, intro FMVs, audio, Flik's Journey level select and Training Level gameplay with movement input.
 Linux (scripted capture under Xvfb + Mesa llvmpipe software GL): boot, FMVs, title, Flik's Journey level select, Training Level gameplay with D-pad movement and non-silent audio. Interactive play, Level 1, Memory Card save/load and hardware GPU rendering were not exercised on Linux.

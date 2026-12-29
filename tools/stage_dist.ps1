@@ -22,8 +22,52 @@ if (-not $BuildDir) { $BuildDir = Join-Path $repo 'build\release' }
 if (-not $ExeSource) { $ExeSource = Join-Path $BuildDir 'BugsLifeRecomp.exe' }
 if (-not $OutDir) { $OutDir = Join-Path $repo 'dist' }
 if (-not $Bios) { $Bios = Join-Path $repo "bios\$BiosFileName" }
-if (-not $ToolchainBin) { $ToolchainBin = Join-Path $repo 'toolchain\cmake-clang-v1\bin' }
 if (-not $ReadmeSource) { $ReadmeSource = Join-Path $PSScriptRoot 'runtime-README.txt' }
+
+# The toolchain can live in the repo, at an env/parameter path, or in the
+# shared retcomm cache where BugsLifeBuilder installs it. Collect every
+# plausible bin directory; the DLL copy below uses the first one that has it.
+function Get-ToolchainBinCandidates {
+    param([string]$Explicit = '')
+    $list = New-Object System.Collections.Generic.List[string]
+    $add = { param($p) if ($p -and (Test-Path -LiteralPath $p -PathType Container) -and -not $list.Contains($p)) { [void]$list.Add($p) } }
+    if ($Explicit) { & $add $Explicit }
+    foreach ($name in 'PSXRECOMP_TOOLCHAIN_DIR', 'RETCOMM_TOOLCHAIN_DIR', 'TOOLCHAIN_DIR') {
+        $root = [Environment]::GetEnvironmentVariable($name)
+        if ($root) { & $add (Join-Path $root 'bin'); & $add $root }
+    }
+    & $add (Join-Path $repo 'toolchain\cmake-clang-v1\bin')
+    & $add (Join-Path $repo 'toolchain\bin')
+    $stamp = Join-Path $repo 'toolchain\.psxrecomp-bin'
+    if (Test-Path -LiteralPath $stamp) {
+        $stampBin = Get-Content -LiteralPath $stamp -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($stampBin) { & $add $stampBin.Trim() }
+    }
+    $revisionTool = Join-Path $PSScriptRoot 'revision_tool.py'
+    if (Test-Path -LiteralPath $revisionTool) {
+        try {
+            $tcOut = & python $revisionTool resolve-toolchain --repo $repo 2>$null
+            $tcLine = $tcOut | Where-Object { "$_" -match '^TOOLCHAIN_JSON=' } | Select-Object -Last 1
+            if ($tcLine) {
+                $json = "$tcLine" -replace '^TOOLCHAIN_JSON=', ''
+                if ($json -match '"bin"\s*:\s*"((?:[^"\\]|\\.)*)"') { & $add ($Matches[1] -replace '\\\\', '\') }
+            }
+        } catch { }
+    }
+    $cacheRoots = @()
+    if ($env:LOCALAPPDATA) {
+        $cacheRoots += (Join-Path $env:LOCALAPPDATA 'retcomm\toolchains\cmake-clang-v1')
+        $cacheRoots += (Join-Path $env:LOCALAPPDATA 'psxrecomp\toolchains\cmake-clang-v1')
+    }
+    if ($env:USERPROFILE) { $cacheRoots += (Join-Path $env:USERPROFILE '.local\share\retcomm\toolchains\cmake-clang-v1') }
+    foreach ($cache in $cacheRoots) {
+        if (-not (Test-Path -LiteralPath $cache)) { continue }
+        foreach ($pattern in 'latest\bin', 'offline\bin', '*\bin', '*\*\bin') {
+            Get-ChildItem -Path (Join-Path $cache $pattern) -Directory -ErrorAction SilentlyContinue | ForEach-Object { & $add $_.FullName }
+        }
+    }
+    return $list
+}
 
 foreach ($required in @($ExeSource, $Bios, $DiscCue)) {
     if (-not (Test-Path -LiteralPath $required)) { throw "Missing required input: $required" }
@@ -35,10 +79,14 @@ New-Item -ItemType Directory -Force -Path $OutDir, "$OutDir\bios", "$OutDir\save
 Copy-Item -LiteralPath $ExeSource -Destination (Join-Path $OutDir $ExeName) -Force
 
 # MinGW runtime DLLs needed beside the executable.
+$toolchainBins = @(Get-ToolchainBinCandidates -Explicit $ToolchainBin)
 foreach ($dll in 'libc++.dll', 'libunwind.dll', 'libwinpthread-1.dll') {
-    $candidates = @((Join-Path $BuildDir $dll), (Join-Path $ToolchainBin $dll))
-    $found = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if (-not $found) { throw "Missing $dll (looked beside the build and in $ToolchainBin)" }
+    $candidates = @((Join-Path $BuildDir $dll)) + @($toolchainBins | ForEach-Object { Join-Path $_ $dll })
+    $found = $candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (-not $found) {
+        $looked = ($candidates | ForEach-Object { Split-Path -Parent $_ } | Select-Object -Unique) -join '; '
+        throw "Missing $dll (looked in: $looked). Put the DLL in $BuildDir or extract cmake-clang-v1 under toolchain\cmake-clang-v1."
+    }
     Copy-Item -LiteralPath $found -Destination (Join-Path $OutDir $dll) -Force
 }
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.5.1-alpha (2026-12-29)
+
+Fixes the v0.5.0-alpha source archive and Windows build/staging problems reported in issues #2 and #3. No game code, runtime or overlay changes.
+
+### Fixed
+
+- Source archive: `bugslife-recomp-v0.5.1-alpha-src.zip` is built by `tools/package_source.py` from every tracked file of the repository and all submodules, including the files the v0.5.0-alpha archive left out (`psxrecomp/assets`, `psxrecomp/bios`, `psxrecomp/recompiler/seeds/phase2_ghidra_seeds_SCPH*.json`, `recomp-ui/assets`). A fresh extract needs nothing else to build.
+- Staging: `tools\build.ps1` passes the resolved toolchain `bin` directory to `tools\stage_dist.ps1`, and `stage_dist.ps1` looks for `libc++.dll`, `libunwind.dll` and `libwinpthread-1.dll` beside the build, in the referenced toolchain, in `PSXRECOMP_TOOLCHAIN_DIR` / `RETCOMM_TOOLCHAIN_DIR`, and in the shared toolchain cache where `BugsLifeBuilder.exe` installs it (`%LOCALAPPDATA%\retcomm\toolchains\...` or `~/.local/share/retcomm/toolchains/...`).
+- Builder and `tools/revision_tool.py`: a tree without the `psxrecomp`/`recomp-ui` submodule files (for example GitHub's **Code > Download ZIP** for `main`, which omits submodules) is now reported as incomplete with the release source archive and `git clone --recurse-submodules` as the fix, instead of failing later with `No module named 'toolchain_pack'`. `revision_tool.py check-source`, `BugsLifeBuilder.exe --check-source` and the builder status label report the source state.
+- `tools\build.ps1` prints the `revision_tool.py` error when toolchain resolution fails.
+
+### Verified
+
+- Windows fresh extract: from the new source archive with no repo-local toolchain, `python tools\revision_tool.py ensure-toolchain` downloaded and installed cmake-clang-v1 into the shared cache, `tools\build.ps1` built and staged `dist\` for USA Rerelease (`SLUS-01538`) with the MinGW DLLs, and the staged game ran the 13,000-frame capture route to title, level select and Training Level gameplay: exit 0, 13,001 VBlank rows, 5,173,593,999 native instructions (99.977%), 24 frames byte-identical to the v0.4.0 baseline.
+- Linux archive rebuilt at v0.5.1-alpha and re-run for all three revisions in scripted capture mode (same instruction counts as v0.5.0-alpha).
+- `BugsLifeBuilder.exe` rebuilt; `--self-test`, `--check-source` and `--detect` pass, and a GitHub `main` ZIP reports `source=incomplete` with the submodule message.
+
+### Changed
+
+- `VERSION` is now `0.5.1-alpha`.
+- `.recomp.json`: release link and notes point at v0.5.1-alpha.
+
 ## v0.5.0-alpha (2026-12-22)
 
 Adds native Linux x86_64 support and prebuilt Linux executables for all three disc revisions. The Windows scripts (`tools\build.ps1`, `tools\stage_dist.ps1`, `tools\build_builder.ps1`) and `BugsLifeBuilder.exe` are unchanged in behaviour.
