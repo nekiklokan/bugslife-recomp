@@ -38,7 +38,7 @@ Edit `docs/data/tracker.json`:
 - `overlays[]`: 21 fixed-address overlay images for the USA Rerelease: slot, member, role/entries, load base, size, variants (from the USA Rerelease `AOT_STATIC_AUDIT.json`), SHA-256 and state. Europe PAL has its own 21 images at `+0xA0` addresses (4,319 variants); USA Original differs only in `BITS/MEMORY.BIN` (4,317 variants).
 - `runs[]`: verification runs table (run, dir, platform/BIOS, frames and captures, native %, interpreted, note, state).
 - `revisions[]`: the three disc revisions with digests, TOC fingerprints, BIOS, EXE hashes and per-revision numbers.
-- `release`: tag `v0.5.0-alpha`, assets, sizes and SHA-256 values.
+- `release`: tag `v0.5.1-alpha`, assets, sizes and SHA-256 values.
 - `checksums[]`: rows in the download checksum table. A row with `"value": null` and `"copy": false` renders as a note without a copy button.
 - `meta`: snapshot date, version, stage, serial and region strings.
 
@@ -52,15 +52,15 @@ Run this after every `tracker.json` change before committing, then check `git di
 
 The static copy in `index.html` outside those blocks (title and meta description, hero stats and captions, overview cards, section headings and captions, download sizes, links) is edited by hand. Update it when numbers, wording or release assets change.
 
-## Release metadata (v0.5.0-alpha)
+## Release metadata (v0.5.1-alpha)
 
 | Asset | Size (bytes) | SHA-256 |
 |---|---|---|
-| `BugsLifeBuilder.exe` | 35,328 | `2ba8eb591abb0074c32f486e6a67d142afef09e619f4e9377abd7cf5164f2aa1` |
-| `BugsLifeRecomp-0.5.0-alpha-linux-x86_64.tar.gz` | 36,108,153 | `90072021cd50e4b7a6268e267a4961dee298aa233149ac24db87b98f83154398` |
-| `bugslife-recomp-v0.5.0-alpha-src.zip` | 15,742,917 | `0af6661e8680ab859921768713e852b8d2b4e86814c0c863d55f8ecbcb71132a` |
-| `SHA256SUMS.txt` | 302 | `0f97610106e1cc40a237c4c07623ed77c91c67943a72e374b274fca8927628de` (not in the table) |
-| `RELEASE_MANIFEST.json` | 6,886 | `01cb5c7306ede70286848a901c68995e93af2325602b7c21a82b87258f3dbf5b` (not in the table) |
+| `BugsLifeBuilder.exe` | 37,376 | `569ad4ea51d23c778a429a208292be113657d9b3f87b03bb0b896b4c402ad657` |
+| `BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz` | 36,104,747 | `31066754cfbb984ff1ffa404bc9dccc91b1c08726bfc6013430c6b2da2a7ec1c` |
+| `bugslife-recomp-v0.5.1-alpha-src.zip` | 48,046,952 | `157d6531a1e17a1ddf7489c191ce5f954966b60693387cf73f96704f0676e922` |
+| `SHA256SUMS.txt` | 302 | `7a3bd3ada4bc0673884525912b4081648709d4288de9b0438fd3a051db92fc79` (not in the table) |
+| `RELEASE_MANIFEST.json` | 7,666 | `889a999db23dacbfe84890d7f122c9d1153012c44233d8b7f67cee5409103b47` (not in the table) |
 
 When a release asset changes or a new release is cut:
 
@@ -86,12 +86,12 @@ Source runs:
 
 - `runs/r_boot3`: 14,001-VBlank USA Rerelease boot and attract-mode capture (debug build with static overlays linked, 4× internal resolution, SCPH-5501), 5,527,545,826 native (99.976%) / 1,313,320 interpreted, 21 PNG at 960×720, `handlers=14002`. Title at 7600 with "Press START button"; attract-mode demo 8800-11600.
 - `runs/dist_verify`: staged release `dist\BugsLifeRecomp.exe`, USA Rerelease on Windows (RX 7900 XTX): 13,000 frames, 5,173,593,999 native (99.977%) / 1,165,120 interpreted, 24 PNG at 960×720, exit 0, 4,226,985 audio samples.
-- `linux-gameplay.webp` comes from the published `BugsLifeRecomp-0.5.0-alpha-linux-x86_64.tar.gz` (SHA-256 `90072021…54398`), extracted in `psxrecomp-linux:bookworm` and run under Xvfb + Mesa llvmpipe with the USA Rerelease route:
+- `linux-gameplay.webp` comes from the published `BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz` (SHA-256 `31066754…ec1c`; re-captured from the v0.5.1-alpha rebuild, frame and WebP bytes identical to v0.5.0-alpha), extracted in `psxrecomp-linux:bookworm` and run under Xvfb + Mesa llvmpipe with the USA Rerelease route:
 
 ```bash
 # inside psxrecomp-linux:bookworm; /out = host work dir, /disc and /bios mounted read-only
-tar -xzf /out/BugsLifeRecomp-0.5.0-alpha-linux-x86_64.tar.gz -C /tmp/pkg
-cd /tmp/pkg/BugsLifeRecomp-0.5.0-alpha-linux-x86_64/usa-rerelease
+tar -xzf /out/BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz -C /tmp/pkg
+cd /tmp/pkg/BugsLifeRecomp-0.5.1-alpha-linux-x86_64/usa-rerelease
 env -i PATH=/usr/bin:/bin HOME=/tmp/home LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy \
   xvfb-run -a -s "-screen 0 1280x800x24" \
   ./run.sh --disc /disc/ABugsLife.cue --bios /bios/scph5501.bin \

@@ -205,7 +205,7 @@
       "id": "win_builder",
       "label": "BugsLifeBuilder.exe: WinForms builder/launcher for all three revisions",
       "state": "verified",
-      "note": "35,328 B, SHA-256 2ba8eb591abb0074c32f486e6a67d142afef09e619f4e9377abd7cf5164f2aa1. Detects the disc revision, checks the retail BIOS hash, offers the portable cmake-clang-v1 toolchain if missing, prepares CHD support, builds BugsLifeRecomp.exe locally and stages it; --self-test and --detect pass for all three revisions."
+      "note": "37,376 B, SHA-256 569ad4ea51d23c778a429a208292be113657d9b3f87b03bb0b896b4c402ad657. Detects the disc revision, checks that the psxrecomp/recomp-ui submodule files are present, checks the retail BIOS hash, offers the portable cmake-clang-v1 toolchain if missing (shared toolchain cache), prepares CHD support, builds BugsLifeRecomp.exe locally and stages it including the MinGW DLLs; --self-test, --check-source and --detect pass."
     },
     {
       "id": "win_usa_orig",
@@ -235,7 +235,7 @@
       "id": "linux_package",
       "label": "Linux release tarball: clean-environment runs of the packaged archive",
       "state": "verified",
-      "note": "BugsLifeRecomp-0.5.0-alpha-linux-x86_64.tar.gz, 36,108,153 B, SHA-256 90072021cd50e4b7a6268e267a4961dee298aa233149ac24db87b98f83154398, with usa-rerelease/, eur-pal/ and usa-original/ folders. Each was extracted in a fresh container with env -i and run via run.sh: exit 0, 24/51/51 frames, 13,001 VBlank rows, same instruction counts, non-silent WAV."
+      "note": "BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz, 36,104,747 B, SHA-256 31066754cfbb984ff1ffa404bc9dccc91b1c08726bfc6013430c6b2da2a7ec1c, with usa-rerelease/, eur-pal/ and usa-original/ folders. Each was extracted in a fresh container with env -i and run via run.sh: exit 0, 24/51/51 frames, 13,001 VBlank rows, same instruction counts, non-silent WAV."
     },
     {
       "id": "later_levels",
@@ -278,6 +278,12 @@
       "label": "Audio by ear: music, voice and XA mixing on real output devices",
       "state": "untested",
       "note": "Untested: captured WAVs are non-silent on Windows and Linux (95.85 s USA Rerelease, peak 23,198, RMS 1,727.2), but no one has listened to them on real hardware."
+    },
+    {
+      "id": "win_v051_fresh",
+      "label": "v0.5.1-alpha Windows fresh-extract build from the release source archive",
+      "state": "verified",
+      "note": "Extracted bugslife-recomp-v0.5.1-alpha-src.zip on Windows with no repo-local toolchain. revision_tool.py ensure-toolchain installed cmake-clang-v1 into the shared cache; tools\\build.ps1 built and staged dist\\ with libc++.dll, libunwind.dll and libwinpthread-1.dll (version stamp 0.5.1-alpha); the 13,000-frame capture produced 13,001 VBlank rows, 5,173,593,999 native (99.977%) and 24/24 frames plus audio.wav byte-identical to the v0.4.0 baseline. A GitHub main ZIP without submodule files now reports source=incomplete with recovery instructions."
     }
   ],
   "overlays": [
@@ -562,7 +568,7 @@
       "frames": "13,001 VBlanks · 24 PNG",
       "native": "99.977%",
       "interpreted": "1,165,120",
-      "note": "Fresh extraction of the published tarball (SHA-256 90072021…54398) in psxrecomp-linux:bookworm, ./run.sh --disc /disc/ABugsLife.cue --bios /bios/scph5501.bin --capture-from 7250 --capture-to 13000 --capture-size 960x720: exit 0, 5,173,593,999 native, 4,226,985 audio samples, WAV byte-identical to Windows (8a4093a0…19b66b0), 1 of 24 frames pixel-identical, max mean abs diff 0.0875/255. Source of linux-gameplay.webp (frame 11750).",
+      "note": "Fresh extraction of the published tarball (SHA-256 31066754…7ec1c) in psxrecomp-linux:bookworm, ./run.sh --disc /disc/ABugsLife.cue --bios /bios/scph5501.bin --capture-from 7250 --capture-to 13000 --capture-size 960x720: exit 0, 5,173,593,999 native, 4,226,985 audio samples, WAV byte-identical to Windows (8a4093a0…19b66b0), 1 of 24 frames pixel-identical, max mean abs diff 0.0875/255. Source of linux-gameplay.webp (frame 11750).",
       "state": "verified",
       "state_label": "Verified"
     },
@@ -718,8 +724,16 @@
       "SHA256SUMS.txt",
       "RELEASE_MANIFEST.json"
     ],
-    "sizes": {},
-    "sha256": {}
+    "sizes": {
+      "BugsLifeBuilder.exe": 37376,
+      "BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz": 36104747,
+      "bugslife-recomp-v0.5.1-alpha-src.zip": 48046952
+    },
+    "sha256": {
+      "BugsLifeBuilder.exe": "569ad4ea51d23c778a429a208292be113657d9b3f87b03bb0b896b4c402ad657",
+      "BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz": "31066754cfbb984ff1ffa404bc9dccc91b1c08726bfc6013430c6b2da2a7ec1c",
+      "bugslife-recomp-v0.5.1-alpha-src.zip": "157d6531a1e17a1ddf7489c191ce5f954966b60693387cf73f96704f0676e922"
+    }
   },
   "checksums": [
     {
@@ -821,28 +835,25 @@
       "note": "CRC32 D786F0B9"
     },
     {
-      "item": "Release asset BugsLifeBuilder.exe",
+      "item": "Release asset BugsLifeBuilder.exe (37,376 bytes)",
       "algo": "SHA-256",
-      "value": null,
-      "pending": true,
+      "value": "569ad4ea51d23c778a429a208292be113657d9b3f87b03bb0b896b4c402ad657",
       "copy": true,
-      "note": "listed in SHA256SUMS.txt on the v0.5.1-alpha release page"
+      "note": "SHA256SUMS.txt on the v0.5.1-alpha release page"
     },
     {
-      "item": "Release archive BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz",
+      "item": "Release archive BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz (36,104,747 bytes)",
       "algo": "SHA-256",
-      "value": null,
-      "pending": true,
+      "value": "31066754cfbb984ff1ffa404bc9dccc91b1c08726bfc6013430c6b2da2a7ec1c",
       "copy": true,
-      "note": "listed in SHA256SUMS.txt on the v0.5.1-alpha release page"
+      "note": "SHA256SUMS.txt on the v0.5.1-alpha release page"
     },
     {
-      "item": "Release archive bugslife-recomp-v0.5.1-alpha-src.zip",
+      "item": "Release archive bugslife-recomp-v0.5.1-alpha-src.zip (48,046,952 bytes)",
       "algo": "SHA-256",
-      "value": null,
-      "pending": true,
+      "value": "157d6531a1e17a1ddf7489c191ce5f954966b60693387cf73f96704f0676e922",
       "copy": true,
-      "note": "listed in SHA256SUMS.txt on the v0.5.1-alpha release page"
+      "note": "SHA256SUMS.txt on the v0.5.1-alpha release page"
     },
     {
       "item": "Release metadata (SHA256SUMS.txt, RELEASE_MANIFEST.json)",
