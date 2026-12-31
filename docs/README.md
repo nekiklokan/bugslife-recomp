@@ -56,11 +56,11 @@ The static copy in `index.html` outside those blocks (title and meta description
 
 | Asset | Size (bytes) | SHA-256 |
 |---|---|---|
-| `BugsLifeBuilder.exe` | 37,376 | `569ad4ea51d23c778a429a208292be113657d9b3f87b03bb0b896b4c402ad657` |
-| `BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz` | 36,104,747 | `31066754cfbb984ff1ffa404bc9dccc91b1c08726bfc6013430c6b2da2a7ec1c` |
-| `bugslife-recomp-v0.5.2-alpha-src.zip` | 48,046,952 | `157d6531a1e17a1ddf7489c191ce5f954966b60693387cf73f96704f0676e922` |
-| `SHA256SUMS.txt` | 302 | `7a3bd3ada4bc0673884525912b4081648709d4288de9b0438fd3a051db92fc79` (not in the table) |
-| `RELEASE_MANIFEST.json` | 7,666 | `889a999db23dacbfe84890d7f122c9d1153012c44233d8b7f67cee5409103b47` (not in the table) |
+| `BugsLifeBuilder.exe` | 37,376 | `dab86012ec3fe6c6a23526a3ee96f259cb09bb89e7d73a3ceb3ab29521085d53` |
+| `BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz` | 36,104,776 | `6f610fd126723c3f27c84d49fa6df777366d88252c261707fce9333826e9d888` |
+| `bugslife-recomp-v0.5.2-alpha-src.zip` | 48,048,809 | `8a321a871c1c211f27856a53f6521c1a7ce108e5c308e8ea16df6ca458b702f8` |
+| `SHA256SUMS.txt` | 302 | `ffd16b301586b8caf3bdca3d916ac51d20db80720fbd12e0bc7774e12b94ed32` (not in the table) |
+| `RELEASE_MANIFEST.json` | 7,400 | `d6e9d46dc1f6ba369d6029571c584c2cfa23185289efa71f14ad9e4b047ad170` (not in the table) |
 
 When a release asset changes or a new release is cut:
 
@@ -86,7 +86,7 @@ Source runs:
 
 - `runs/r_boot3`: 14,001-VBlank USA Rerelease boot and attract-mode capture (debug build with static overlays linked, 4× internal resolution, SCPH-5501), 5,527,545,826 native (99.976%) / 1,313,320 interpreted, 21 PNG at 960×720, `handlers=14002`. Title at 7600 with "Press START button"; attract-mode demo 8800-11600.
 - `runs/dist_verify`: staged release `dist\BugsLifeRecomp.exe`, USA Rerelease on Windows (RX 7900 XTX): 13,000 frames, 5,173,593,999 native (99.977%) / 1,165,120 interpreted, 24 PNG at 960×720, exit 0, 4,226,985 audio samples.
-- `linux-gameplay.webp` comes from the published `BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz` (SHA-256 `31066754…ec1c`; re-captured from the v0.5.2-alpha rebuild, frame and WebP bytes identical to v0.5.0-alpha), extracted in `psxrecomp-linux:bookworm` and run under Xvfb + Mesa llvmpipe with the USA Rerelease route:
+- `linux-gameplay.webp` comes from the published `BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz` (SHA-256 `6f610fd1…d888`; re-captured from the v0.5.2-alpha rebuild, frame and WebP bytes identical to v0.5.0-alpha and v0.5.1-alpha), extracted in `psxrecomp-linux:bookworm` and run under Xvfb + Mesa llvmpipe with the USA Rerelease route:
 
 ```bash
 # inside psxrecomp-linux:bookworm; /out = host work dir, /disc and /bios mounted read-only
