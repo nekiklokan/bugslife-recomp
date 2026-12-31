@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.5.2-alpha (2026-12-31)
+
+Fixes the build failing during CMake configure on machines without Git installed (issue #4), such as when building from the source zip.
+
+### Fixed
+
+- `psxrecomp/tools/title_build_data.py` ran `git rev-parse --short=12 HEAD` without handling a missing `git` executable, so configure stopped with `FileNotFoundError: [WinError 2]`. The `psxrecomp` submodule now points at the `nekiklokan/psxrecomp` fork, branch `bugslife-no-git-build` (commit `7ce1243be4c71a6d12253916cc8e39a42ce078c5`, one change on top of upstream `62a57fd4`): the lookup catches the missing executable and uses the revision string `nogit`, the same value a source-zip extract produced when Git was installed but `.git` was absent.
+
+### Verified
+
+- Windows 11 fresh extract of `bugslife-recomp-v0.5.2-alpha-src.zip` with Git removed from `PATH` and no repo-local toolchain: `tools\build.ps1` built and staged `dist\` for USA Rerelease (`SLUS-01538`) and USA Original (`SCUS-94288`); the staged USA Rerelease ran the 13,000-frame capture route with exit 0, 13,001 VBlank rows, 5,173,593,999 native instructions (99.977%) and 24/24 frames plus `audio.wav` byte-identical to the v0.4.0 baseline.
+- Linux archive rebuilt at v0.5.2-alpha and re-run for all three revisions from a clean extract under Xvfb + Mesa llvmpipe (same instruction counts as v0.5.1-alpha).
+- `BugsLifeBuilder.exe` rebuilt; `--self-test`, `--check-source` and `--detect` pass.
+
+### Changed
+
+- `VERSION` is now `0.5.2-alpha`; `.recomp.json` release link and notes updated.
+- `psxrecomp` submodule moved from upstream `62a57fd4c899` to `7ce1243be4c7` (fork branch `bugslife-no-git-build`); `recomp-ui` pin unchanged.
+
 ## v0.5.1-alpha (2026-12-29)
 
 Fixes the v0.5.0-alpha source archive and Windows build/staging problems reported in issues #2 and #3. No game code, runtime or overlay changes.

@@ -6,12 +6,12 @@
     "serial": "SLUS-01538 · SCES-01489 · SCUS-94288",
     "region": "NTSC-U + PAL",
     "arch": "Windows x64 · Linux x86_64",
-    "version": "v0.5.1-alpha",
+    "version": "v0.5.2-alpha",
     "stage": "pre-release · work in progress",
     "stage_short": "pre-release",
-    "snapshot": "2026-12-29",
+    "snapshot": "2026-12-31",
     "data_file": "docs/data/tracker.json",
-    "source_note": "Source data for the tracker on this site. Checked items were verified in the v0.5.1-alpha pre-release on the three supported disc revisions; open items have not been tested yet."
+    "source_note": "Source data for the tracker on this site. Checked items were verified in the v0.5.2-alpha pre-release on the three supported disc revisions; open items have not been tested yet."
   },
   "overall": {
     "percent": 75,
@@ -713,27 +713,19 @@
     }
   ],
   "release": {
-    "tag": "v0.5.1-alpha",
+    "tag": "v0.5.2-alpha",
     "prerelease": true,
-    "date": "2026-12-29",
-    "url": "https://github.com/nekiklokan/bugslife-recomp/releases/tag/v0.5.1-alpha",
+    "date": "2026-12-31",
+    "url": "https://github.com/nekiklokan/bugslife-recomp/releases/tag/v0.5.2-alpha",
     "assets": [
       "BugsLifeBuilder.exe",
-      "BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz",
-      "bugslife-recomp-v0.5.1-alpha-src.zip",
+      "BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz",
+      "bugslife-recomp-v0.5.2-alpha-src.zip",
       "SHA256SUMS.txt",
       "RELEASE_MANIFEST.json"
     ],
-    "sizes": {
-      "BugsLifeBuilder.exe": 37376,
-      "BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz": 36104747,
-      "bugslife-recomp-v0.5.1-alpha-src.zip": 48046952
-    },
-    "sha256": {
-      "BugsLifeBuilder.exe": "569ad4ea51d23c778a429a208292be113657d9b3f87b03bb0b896b4c402ad657",
-      "BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz": "31066754cfbb984ff1ffa404bc9dccc91b1c08726bfc6013430c6b2da2a7ec1c",
-      "bugslife-recomp-v0.5.1-alpha-src.zip": "157d6531a1e17a1ddf7489c191ce5f954966b60693387cf73f96704f0676e922"
-    }
+    "sizes": {},
+    "sha256": {}
   },
   "checksums": [
     {
@@ -835,32 +827,35 @@
       "note": "CRC32 D786F0B9"
     },
     {
-      "item": "Release asset BugsLifeBuilder.exe (37,376 bytes)",
+      "item": "Release asset BugsLifeBuilder.exe",
       "algo": "SHA-256",
-      "value": "569ad4ea51d23c778a429a208292be113657d9b3f87b03bb0b896b4c402ad657",
+      "value": null,
       "copy": true,
-      "note": "SHA256SUMS.txt on the v0.5.1-alpha release page"
+      "note": "listed in SHA256SUMS.txt on the v0.5.2-alpha release page",
+      "pending": true
     },
     {
-      "item": "Release archive BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz (36,104,747 bytes)",
+      "item": "Release archive BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz",
       "algo": "SHA-256",
-      "value": "31066754cfbb984ff1ffa404bc9dccc91b1c08726bfc6013430c6b2da2a7ec1c",
+      "value": null,
       "copy": true,
-      "note": "SHA256SUMS.txt on the v0.5.1-alpha release page"
+      "note": "listed in SHA256SUMS.txt on the v0.5.2-alpha release page",
+      "pending": true
     },
     {
-      "item": "Release archive bugslife-recomp-v0.5.1-alpha-src.zip (48,046,952 bytes)",
+      "item": "Release archive bugslife-recomp-v0.5.2-alpha-src.zip",
       "algo": "SHA-256",
-      "value": "157d6531a1e17a1ddf7489c191ce5f954966b60693387cf73f96704f0676e922",
+      "value": null,
       "copy": true,
-      "note": "SHA256SUMS.txt on the v0.5.1-alpha release page"
+      "note": "listed in SHA256SUMS.txt on the v0.5.2-alpha release page",
+      "pending": true
     },
     {
       "item": "Release metadata (SHA256SUMS.txt, RELEASE_MANIFEST.json)",
       "algo": "SHA-256",
       "value": null,
       "copy": false,
-      "note": "Published on the v0.5.1-alpha release page; the manifest lists asset sizes, hashes, tag, commit, toolchain pins and notes."
+      "note": "Published on the v0.5.2-alpha release page; the manifest lists asset sizes, hashes, tag, commit, toolchain pins and notes."
     }
   ]
 }

@@ -23,7 +23,7 @@ Example:
     --usa-rerelease /path/ABugsLife.cue /path/scph5501.bin \
     --eur-pal       /path/ABugsLifeEur.cue /path/scph5502.bin \
     --usa-original  /path/ABugsLifeOrig.cue /path/scph5501.bin \
-    --jobs 8 --out dist_release/BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz
+    --jobs 8 --out dist_release/BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz
 
 The archive is written with fixed timestamps and root ownership so rebuilds
 from the same inputs produce the same layout.

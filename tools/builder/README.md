@@ -1,6 +1,6 @@
 # BugsLifeBuilder
 
-WinForms builder/launcher for local builds of *A Bug's Life* on Windows x64. Linux users can use the prebuilt `BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz` archive from the release or build from source with `python3 tools/build_linux.py --disc <cue> --bios <bin>`; see the main `README.md`.
+WinForms builder/launcher for local builds of *A Bug's Life* on Windows x64. Linux users can use the prebuilt `BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz` archive from the release or build from source with `python3 tools/build_linux.py --disc <cue> --bios <bin>`; see the main `README.md`.
 
 - `BugsLifeBuilder.cs` is a UI wrapper compiled with the built-in .NET Framework 4.x C# compiler. It links no game runtime, emulator or third-party binary.
 - It contains no game code, lifted C, overlay shards, disc data or BIOS bytes. It guides you through selecting your own disc (`.cue` or `.chd`) and matching retail BIOS (`.bin`), then invokes the local `tools/build.ps1` / `psxrecomp` pipeline and launches the staged game.

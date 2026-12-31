@@ -19,7 +19,7 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1 `
 
 `psxrecomp` builds a separate executable per disc revision (each has its own static MIPS code, AOT overlay shard and BIOS backend), so the wrapper selects the matching build. The manual commands below remain for development and for adding future revisions.
 
-## Linux (v0.5.1-alpha)
+## Linux (v0.5.2-alpha)
 
 On Linux x86_64 the same three revisions are built with `tools/build_linux.py` (GCC 12+ or Clang 16+, system cmake/ninja, Python 3.11+). It performs the same detection, BIOS SHA-256 check, disc preparation, release build and staging, and creates the `revisions/<rev>/psxrecomp` symlink automatically:
 
@@ -36,7 +36,7 @@ python3 tools/package_linux.py \
   --usa-rerelease /path/ABugsLife.cue /path/scph5501.bin \
   --eur-pal /path/ABugsLifeEur.cue /path/scph5502.bin \
   --usa-original /path/ABugsLifeOrig.cue /path/scph5501.bin \
-  --jobs 8 --out dist_release/BugsLifeRecomp-0.5.1-alpha-linux-x86_64.tar.gz
+  --jobs 8 --out dist_release/BugsLifeRecomp-0.5.2-alpha-linux-x86_64.tar.gz
 ```
 
 `tools/verify_linux.sh` replays the scripted capture route (title -> level select -> Training Level gameplay) against a staged folder under Xvfb + Mesa llvmpipe. The manual Windows commands below still apply.

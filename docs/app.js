@@ -318,7 +318,7 @@
       '<span><span class="led led-good"></span>' + esc(m.serial || "SLUS-01538 · SCES-01489 · SCUS-94288") + "</span>" +
       (m.region ? "<span>" + esc(m.region) + "</span>" : "") +
       "<span>TRACKER " + esc(pctText(s.pct)) + "</span>" +
-      "<span>" + esc(String(m.version || "v0.5.1-alpha") + " " + String(m.stage_short || "PRE-RELEASE")) + "</span>" +
+      "<span>" + esc(String(m.version || "v0.5.2-alpha") + " " + String(m.stage_short || "PRE-RELEASE")) + "</span>" +
       (m.arch ? "<span>" + esc(String(m.arch).toUpperCase()) + "</span>" : "")
     );
   }

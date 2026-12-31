@@ -2,6 +2,10 @@
 
 This file records the initial `SLUS-01538` (USA Rerelease) verification at v0.1.0-alpha and the v0.5.0-alpha Linux verification. Current supported scope is in `README.md` and the tracker; per-revision facts are in `revisions/*/NOTES.md`.
 
+## v0.5.2-alpha build fix (issue #4)
+
+`psxrecomp/tools/title_build_data.py` ran `git rev-parse --short=12 HEAD` during CMake configure without handling a missing `git` executable, which stopped builds on machines without Git. The `psxrecomp` submodule now points at `7ce1243be4c71a6d12253916cc8e39a42ce078c5` (fork `nekiklokan/psxrecomp`, branch `bugslife-no-git-build`, one change on top of upstream `62a57fd4`): the lookup catches the missing executable and uses `nogit`. Fresh-extract Windows builds from the source zip were run with Git removed from `PATH` for USA Rerelease (`SLUS-01538`) and USA Original (`SCUS-94288`).
+
 ## Windows report (v0.1.0-alpha, USA Rerelease)
 
 ### Build outputs
