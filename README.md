@@ -169,5 +169,3 @@ The default maps live in `config/keybinds.ini` and `config/input.ini` and are co
 - OpenBIOS (PCSX-Redux project, MIT license) is bundled in the psxrecomp submodule and staged as `bios/openbios.bin` with `OpenBIOS.LICENSE`.
 - This project's configs, scripts, docs and preview image are under the PolyForm Noncommercial License 1.0.0, matching psxrecomp; see [`LICENSE`](LICENSE). Commercial use is not permitted.
 - *A Bug's Life* and related names and assets belong to their respective owners (Disney/Pixar, Sony Computer Entertainment, Traveller's Tales, Take-Two Interactive). This project is unofficial and not affiliated with or endorsed by them.
-
-If you find it useful, you can tip on [Ko-fi](https://ko-fi.com/neck0l).
